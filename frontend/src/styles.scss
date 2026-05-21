@@ -1,0 +1,102 @@
+@use '@angular/material' as mat;
+
+@include mat.core();
+
+$inkflow-primary: mat.define-palette(mat.$deep-purple-palette, 400, 200, 700);
+$inkflow-accent: mat.define-palette(mat.$pink-palette, A200, A100, A400);
+$inkflow-warn: mat.define-palette(mat.$red-palette);
+
+$inkflow-theme: mat.define-dark-theme((
+  color: (
+    primary: $inkflow-primary,
+    accent: $inkflow-accent,
+    warn: $inkflow-warn
+  ),
+  typography: mat.define-typography-config(),
+  density: 0
+));
+
+@include mat.all-component-themes($inkflow-theme);
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+  font-family: 'Roboto', sans-serif;
+  background-color: #121212;
+  color: rgba(255, 255, 255, 0.87);
+  scroll-behavior: smooth;
+}
+
+/* Animated background */
+#animated-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background: radial-gradient(circle at 20% 20%, rgba(124,58,237,0.16), transparent 20%),
+              radial-gradient(circle at 78% 14%, rgba(7, 114, 248, 0.12), transparent 16%),
+              linear-gradient(180deg, #02030a 0%, #040914 22%, #061328 56%, #02030a 100%);
+}
+
+#bg-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+#animated-bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 45% 40%, rgba(255,255,255,0.03), transparent 40%);
+  pointer-events: none;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: #1e1e1e; }
+::-webkit-scrollbar-thumb { background: #444; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #666; }
+
+/* Material overrides */
+.mat-mdc-card { background-color: #1e1e1e !important; }
+.mat-mdc-tab-body-content { overflow: hidden !important; }
+
+/* CTA foam/ripple effect */
+.hero-actions a { position: relative; overflow: hidden; }
+.hero-actions a::after {
+  content: '';
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 8px; height: 8px; border-radius: 50%;
+  transform: translate(-50%, -50%) scale(0);
+  background: radial-gradient(circle, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0.2) 40%, transparent 60%);
+  opacity: 0; transition: transform 420ms cubic-bezier(.2,.9,.3,1), opacity 420ms ease;
+  pointer-events: none;
+}
+.hero-actions a:hover::after { transform: translate(-50%, -50%) scale(14); opacity: 0.12; }
+
+/* Ensure ripple doesn't affect reduced-motion users */
+@media (prefers-reduced-motion: reduce) {
+  .hero-actions a::after { transition: none !important; transform: none !important; opacity: 0 !important; }
+}
+
+/* JS ripple fallback / animated element */
+.js-ripple {
+  position: absolute; border-radius: 50%; pointer-events: none; transform: scale(0); opacity: 0.18;
+  background: radial-gradient(circle, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.18) 40%, transparent 60%);
+  transition: transform 600ms cubic-bezier(.2,.9,.3,1), opacity 600ms ease;
+}
+.js-ripple.animate { transform: scale(1); opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .js-ripple { transition: none !important; display: none !important; }
+}
+
+/* water + bubbles styles moved into HeroWaterComponent (lazy loaded) */
+
